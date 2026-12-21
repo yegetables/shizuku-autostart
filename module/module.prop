@@ -1,0 +1,6 @@
+id=shizuku-autostart
+name=Shizuku 自动启动
+version=v1.5
+versionCode=6
+author=yegetables
+description=在 root 会话可用时自动以 root 身份启动 Shizuku，并将 adb 模式的 Shizuku 替换为 root 模式。

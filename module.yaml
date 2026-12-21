@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/KernelSU-Modules/tools/main/schemas/module.schema.json
+schemaVersion: 1
+id: shizuku-autostart
+name: Shizuku 自动启动
+summary: 自动以 root 身份启动 Shizuku，并将 adb 模式的 Shizuku 切换为 root 模式的 KernelSU 模块。
+description: README.md
+license: MIT
+homepage: https://github.com/yegetables/shizuku-autostart
+support: https://github.com/yegetables/shizuku-autostart/issues
+tags: [shizuku, autostart]
+authors:
+  - name: yegetables
+    url: https://github.com/yegetables
+compatibility:
+  androidMinApi: 24
+  architectures: [arm64-v8a]

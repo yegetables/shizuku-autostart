@@ -1,0 +1,19 @@
+name: Precheck
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  precheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: KernelSU-Modules/tools/actions/module-release@cf978a687860984d04fb0dc04df03d0873d9243a
+        with:
+          module-dir: module
+          dry-run: true
