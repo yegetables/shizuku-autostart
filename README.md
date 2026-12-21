@@ -56,7 +56,7 @@ SETTLE=3  # 等待 sys.boot_completed=1 连续稳定的秒数（默认 3）
 ## 开发与发布
 
 - 版本号由 `module/module.prop` 中的 `version` 与 `versionCode` 决定，`versionCode` 必须递增。
-- 推送 `v*` 标签会触发 GitHub Actions，校验模块并发布不可变 Release，资产名为 `shizuku-autostart-v<version>.zip`。
+- 推送 `v*` 标签会触发 GitHub Actions，校验模块并发布不可变 Release，资产名为 `shizuku-autostart-v<version>.zip`，并自动附带 `update.json` 供模块检查更新（`updateJson` 指向最新 Release 的该资产）。
 - KernelSU Modules 商店元数据见 `module.yaml`。
 
 ## 许可证
