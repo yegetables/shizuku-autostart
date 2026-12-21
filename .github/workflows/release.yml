@@ -17,7 +17,7 @@ jobs:
           set -eu
           VERSION=$(grep '^version=' module/module.prop | head -n 1 | cut -d= -f2-)
           ASSET="shizuku-autostart-${VERSION}.zip"
-          (cd module && zip -r "../${ASSET}" module.prop service.sh customize.sh META-INF)
+          (cd module && zip -r "../${ASSET}" module.prop service.sh action.sh customize.sh META-INF)
           echo "ASSET=${ASSET}" >> "$GITHUB_ENV"
       - name: Extract release notes for this version
         run: |

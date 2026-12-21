@@ -8,17 +8,19 @@
 
 - root 会话就绪后自动以 root 身份启动 Shizuku，无需手动点击“启动”。
 - 已有 adb 模式的 `shizuku_server` 时，等待 `DELAY` 秒后以 root 身份替换旧进程，并校验新进程 uid 为 0。
-- 已经是 root 模式（uid 0）时幂等跳过，不重复重启服务。
+- 已经是当前会话的 root 模式（uid 0）时幂等跳过，不重复重启服务；软重启后遗留的陈旧 `shizuku_server`（进程存活但 binder 已失效）会自动重启。
 - 完整重启后尚未获取 root 时不运行，不影响通过无线调试使用 adb 模式 Shizuku。
+- 多次调用/并发调用通过内核 `flock` 串行执行，执行中被软重启打断后也能在后续调用中自动收敛。
+- 模块卡片提供「执行」按钮（`action.sh`）：可手动触发检查/启动 root Shizuku 服务，并输出最近日志。
 
 ## 工作原理
 
 1. 等待 `sys.boot_completed=1`，并通过 `pm path moe.shizuku.privileged.api` 定位 Shizuku APK。
 2. 读取 `shizuku_server` 进程的 `/proc/<pid>/status`：
    - 无进程：以 root 身份启动；
-   - uid 为 0：跳过；
-   - uid 非 0：等待 `DELAY` 秒后再次检查，仍非 0 则执行 `libshizuku.so --apk=<apk>` 以 root 身份替换，并校验新进程 uid 为 0（最多重试 3 次）。
-3. 使用目录锁防止并发执行；日志写入 `/data/local/tmp/shizuku-autostart.log`。
+   - uid 为 0：当前会话的新进程跳过；若启动时间早于当前 zygote（软重启遗留的陈旧进程）则重启；
+   - uid 非 0：等待 `DELAY` 秒后再次检查，仍非 0 则执行 `<apk目录>/lib/arm64/libshizuku.so --apk=<apk>` 以 root 身份替换，并校验新进程 uid 为 0（失败会退避重试，最多 5 次）。
+3. 使用 `busybox flock` 文件锁串行执行（进程退出或被终止时锁自动释放）；启动 `shizuku_server` 前关闭继承的锁 fd，避免常驻进程持锁。日志写入 `/data/local/tmp/shizuku-autostart.log`。
 
 ## 要求
 
@@ -37,6 +39,7 @@
 
 ```sh
 DELAY=3   # 检测到非 root 的 shizuku_server 后等待多少秒再替换（默认 3）
+SETTLE=3  # 等待 sys.boot_completed=1 连续稳定的秒数（默认 3）
 ```
 
 ## 日志与排查
@@ -45,9 +48,10 @@ DELAY=3   # 检测到非 root 的 shizuku_server 后等待多少秒再替换（�
 
 - `started root shizuku_server pid=... uid=0`：启动/替换成功。
 - `already root uid=0; skip`：已是 root 模式，无需处理。
+- `stale after soft reboot; restarting root server`：检测到软重启前遗留的失效 server，正在重启。
 - `not ready`：未能定位 Shizuku APK，确认 Shizuku 已安装。
 - `starter not found`：确认 Shizuku 版本为 13.6.0+ 且设备为 arm64。
-- `failed to start root shizuku_server after 3 attempts`：确认 root 管理器已允许 Shizuku 获取 root，并查看日志中的 uid。
+- `failed to start root shizuku_server after 5 attempts`：确认 root 管理器已允许 Shizuku 获取 root，并查看日志中的 uid。
 
 ## 开发与发布
 
